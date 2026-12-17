@@ -1,620 +1,298 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>StarAlt</title>
-<style>
-  /* ===== ПЕРЕМЕННЫЕ ===== */
-  :root {
-    --aqua-1: #00e5ff;
-    --aqua-2: #00ffc8;
-    --aqua-3: #7df9ff;
-    --text-main: #e8f6ff;
-    --text-dim: rgba(200, 225, 240, 0.55);
-    --glass-bg: linear-gradient(135deg, rgba(0,229,255,0.14), rgba(255,255,255,0.04) 50%, rgba(0,255,200,0.12));
-    --glass-border: rgba(255, 255, 255, 0.18);
-    --glass-shadow: 0 4px 20px rgba(0,229,255,0.12), inset 0 1px 1px rgba(255,255,255,0.35);
-    --glass-hover: 0 6px 28px rgba(0,229,255,0.3), inset 0 1px 1px rgba(255,255,255,0.5);
-  }
-
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  body {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: clamp(20px, 4vw, 36px);
-    padding: clamp(20px, 4vw, 40px) clamp(16px, 4vw, 20px);
-    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-    color: var(--text-main);
-    text-align: center;
-    -webkit-tap-highlight-color: transparent;
-    overflow-x: hidden;
-
-    /* КАРБОНОВЫЙ ФОН */
-    background-color: #0a0a0c;
-    background-image:
-      repeating-linear-gradient(45deg, rgba(255,255,255,0.035) 0px, rgba(255,255,255,0.035) 1px, transparent 1px, transparent 6px),
-      repeating-linear-gradient(-45deg, rgba(0,0,0,0.5) 0px, rgba(0,0,0,0.5) 1px, transparent 1px, transparent 6px),
-      repeating-linear-gradient(45deg, rgba(20,20,24,0.9) 0px, rgba(20,20,24,0.9) 12px, rgba(12,12,15,0.9) 12px, rgba(12,12,15,0.9) 24px),
-      radial-gradient(ellipse at 50% 0%, rgba(0,229,255,0.12), transparent 60%);
-    background-attachment: fixed;
-  }
-
-  /* ===== ПЕРЕКЛЮЧАТЕЛЬ ЯЗЫКА ===== */
-  .lang-switch {
-    display: inline-flex;
-    padding: 4px;
-    border-radius: 50px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    box-shadow: inset 0 1px 1px rgba(255,255,255,0.25);
-  }
-  .lang-switch button {
-    padding: 8px 20px;
-    font-size: 0.85rem;
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    color: rgba(220, 240, 255, 0.6);
-    background: transparent;
-    border: none;
-    border-radius: 50px;
-    cursor: pointer;
-    transition: all 0.25s ease;
-  }
-  .lang-switch button:hover { color: #eaffff; }
-  .lang-switch button.active {
-    color: #00201f;
-    background: linear-gradient(135deg, var(--aqua-1), var(--aqua-2));
-    box-shadow: 0 4px 18px rgba(0,229,255,0.4), inset 0 1px 1px rgba(255,255,255,0.7);
-  }
-
-  /* ===== ОБЩИЕ ЭЛЕМЕНТЫ ===== */
-  .hero {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: clamp(16px, 3vw, 22px);
-    width: 100%;
-    max-width: 720px;
-  }
-
-  .title {
-    font-size: clamp(2.8rem, 12vw, 7rem);
-    font-weight: 800;
-    letter-spacing: -2px;
-    line-height: 1;
-    background: linear-gradient(120deg, #ffffff 10%, var(--aqua-3) 50%, var(--aqua-2));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-    text-shadow: 0 0 60px rgba(0,229,255,0.3);
-  }
-
-  .description {
-    width: 100%;
-    max-width: 620px;
-    padding: clamp(18px, 4vw, 26px) clamp(20px, 5vw, 32px);
-    border-radius: 20px;
-    background: linear-gradient(135deg, rgba(0,229,255,0.10), rgba(255,255,255,0.04) 45%, rgba(0,255,200,0.08));
-    border: 1px solid rgba(255,255,255,0.15);
-    backdrop-filter: blur(12px) saturate(160%);
-    -webkit-backdrop-filter: blur(12px) saturate(160%);
-    box-shadow: 0 8px 40px rgba(0,229,255,0.12), inset 0 1px 1px rgba(255,255,255,0.3);
-    font-size: clamp(0.9rem, 2vw, 1.1rem);
-    line-height: 1.75;
-    color: rgba(220, 240, 255, 0.85);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 18px;
-  }
-  .description strong { color: var(--aqua-3); font-weight: 700; }
-  .description img {
-    width: 100%;
-    height: auto;
-    display: block;
-    border-radius: 14px;
-    border: 1px solid rgba(255,255,255,0.15);
-    box-shadow: 0 8px 32px rgba(0,229,255,0.15), inset 0 1px 1px rgba(255,255,255,0.2);
-  }
-
-  /* ===== БЕЙДЖИ ===== */
-  .badges {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 10px;
-  }
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 16px;
-    font-size: clamp(0.75rem, 1.8vw, 0.9rem);
-    font-weight: 600;
-    color: var(--text-main);
-    border-radius: 50px;
-    background: var(--glass-bg);
-    border: 1px solid var(--glass-border);
-    backdrop-filter: blur(10px) saturate(160%);
-    -webkit-backdrop-filter: blur(10px) saturate(160%);
-    box-shadow: var(--glass-shadow);
-    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-  }
-  .badge:hover { transform: translateY(-2px); border-color: rgba(125,249,255,0.5); box-shadow: var(--glass-hover); }
-  .badge .dot {
-    width: 6px; height: 6px; border-radius: 50%;
-    background: linear-gradient(135deg, var(--aqua-1), var(--aqua-2));
-    box-shadow: 0 0 8px rgba(0,229,255,0.8);
-    flex-shrink: 0;
-  }
-
-  /* ===== КНОПКА «ПРОБНИК» ===== */
-  .trial-btn, .confirm-btn {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    color: var(--text-main);
-    text-decoration: none;
-    border-radius: 50px;
-    overflow: hidden;
-    backdrop-filter: blur(12px) saturate(150%);
-    -webkit-backdrop-filter: blur(12px) saturate(150%);
-    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-    -webkit-user-select: none;
-    user-select: none;
-  }
-  .trial-btn::before, .confirm-btn::before {
-    content: "";
-    position: absolute;
-    top: 0; left: -60%;
-    width: 40%; height: 100%;
-    background: linear-gradient(120deg, transparent, rgba(255,255,255,0.4), transparent);
-    transform: skewX(-25deg);
-    transition: left 0.5s ease;
-    pointer-events: none;
-  }
-  .trial-btn:hover::before, .confirm-btn:hover::before { left: 120%; }
-  .trial-btn:active, .confirm-btn:active { transform: translateY(0) scale(0.98); }
-
-  .trial-btn {
-    padding: clamp(12px, 3vw, 15px) clamp(28px, 6vw, 40px);
-    font-size: clamp(0.9rem, 2vw, 1rem);
-    font-weight: 600;
-    background: linear-gradient(135deg, rgba(0,229,255,0.16), rgba(255,255,255,0.05) 45%, rgba(0,255,200,0.14));
-    border: 1px solid rgba(255,255,255,0.22);
-    box-shadow: 0 6px 26px rgba(0,229,255,0.18), inset 0 1px 1px rgba(255,255,255,0.4), inset 0 -6px 12px rgba(0,180,160,0.10);
-  }
-  .trial-btn:hover {
-    transform: translateY(-2px);
-    border-color: rgba(125,249,255,0.55);
-    box-shadow: 0 8px 32px rgba(0,229,255,0.3), inset 0 1px 1px rgba(255,255,255,0.55), inset 0 -6px 14px rgba(0,180,160,0.15);
-  }
-  .trial-btn .arrow { transition: transform 0.25s ease; }
-  .trial-btn:hover .arrow { transform: translateX(4px); }
-
-  /* ===== ПОДПИСИ ===== */
-  .payment-note, .pay-note {
-    font-size: clamp(0.7rem, 1.8vw, 0.8rem);
-    letter-spacing: 0.3px;
-    color: var(--text-dim);
-    max-width: 520px;
-    line-height: 1.4;
-  }
-  .payment-note { margin-top: -4px; }
-  .pay-note { margin-top: -6px; }
-
-  /* ===== РЯД КНОПОК ОПЛАТЫ ===== */
-  .pay-row {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 8px;
-    margin-top: -8px;
-    width: 100%;
-  }
-  .pay-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    padding: 10px 16px;
-    font-size: clamp(0.75rem, 2vw, 0.82rem);
-    font-weight: 600;
-    color: var(--text-main);
-    text-decoration: none;
-    cursor: pointer;
-    border-radius: 50px;
-    background: var(--glass-bg);
-    border: 1px solid var(--glass-border);
-    backdrop-filter: blur(10px) saturate(150%);
-    -webkit-backdrop-filter: blur(10px) saturate(150%);
-    box-shadow: var(--glass-shadow);
-    transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-    white-space: nowrap;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .pay-btn:hover, .pay-btn:focus-visible {
-    transform: translateY(-2px);
-    border-color: rgba(125,249,255,0.5);
-    box-shadow: var(--glass-hover);
-    outline: none;
-  }
-  .pay-btn:active { transform: translateY(0) scale(0.98); }
-
-  /* ===== ИКОНКИ ===== */
-  .icon-globe { width: 16px; height: 16px; flex-shrink: 0; filter: drop-shadow(0 0 4px rgba(0,229,255,0.4)); }
-  .icon-btc { width: 16px; height: 16px; flex-shrink: 0; filter: drop-shadow(0 0 4px rgba(0,229,255,0.4)); }
-  
-  .flag-ru {
-    display: inline-block; width: 18px; height: 12px;
-    border-radius: 2px; overflow: hidden;
-    box-shadow: 0 0 0 1px rgba(255,255,255,0.25), 0 1px 3px rgba(0,0,0,0.4);
-    flex-shrink: 0;
-  }
-
-  /* ===== ВЫПАДАЮЩИЕ РЕКВИЗИТЫ ===== */
-  .pay-item { position: relative; display: inline-flex; }
-  .copy-pop {
-    position: absolute;
-    top: calc(100% + 8px);
-    left: 50%;
-    transform: translateX(-50%) translateY(-6px);
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    padding: 14px 18px;
-    width: max-content;
-    max-width: 280px;
-    border-radius: 16px;
-    background: linear-gradient(135deg, rgba(0,229,255,0.14), rgba(255,255,255,0.06) 45%, rgba(0,255,200,0.12));
-    border: 1px solid rgba(255,255,255,0.22);
-    backdrop-filter: blur(16px) saturate(160%);
-    -webkit-backdrop-filter: blur(16px) saturate(160%);
-    box-shadow: 0 10px 40px rgba(0,229,255,0.2), inset 0 1px 1px rgba(255,255,255,0.35);
-    z-index: 10;
-    opacity: 0;
-    transition: opacity 0.2s ease, transform 0.2s ease;
-  }
-  .pay-item.open .copy-pop {
-    display: flex;
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
-  .copy-value {
-    font-family: "Consolas", "Menlo", monospace;
-    font-size: clamp(0.72rem, 2vw, 0.82rem);
-    letter-spacing: 0.5px;
-    color: var(--text-main);
-    word-break: break-all;
-    text-align: center;
-  }
-  .copy-hint { font-size: 0.68rem; color: rgba(200,225,240,0.5); }
-  .copy-action {
-    margin-top: 4px;
-    padding: 8px 18px;
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: #00201f;
-    background: linear-gradient(135deg, var(--aqua-1), var(--aqua-2));
-    border: none;
-    border-radius: 50px;
-    cursor: pointer;
-    box-shadow: 0 4px 18px rgba(0,229,255,0.4), inset 0 1px 1px rgba(255,255,255,0.7);
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-  }
-  .copy-action:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(0,229,255,0.55), inset 0 1px 1px rgba(255,255,255,0.8); }
-  .copy-action.copied { background: linear-gradient(135deg, var(--aqua-2), var(--aqua-1)); }
-
-  /* ===== КНОПКА «ПОДТВЕРДИТЬ ОПЛАТУ» ===== */
-  .confirm-btn {
-    padding: clamp(12px, 3vw, 14px) clamp(28px, 6vw, 38px);
-    font-size: clamp(0.85rem, 2vw, 0.95rem);
-    font-weight: 700;
-    background: linear-gradient(135deg, rgba(0,229,255,0.22), rgba(255,255,255,0.06) 45%, rgba(0,255,200,0.20));
-    border: 1px solid rgba(125,249,255,0.4);
-    box-shadow: 0 6px 28px rgba(0,229,255,0.25), inset 0 1px 1px rgba(255,255,255,0.5), inset 0 -6px 12px rgba(0,180,160,0.12);
-  }
-  .confirm-btn:hover {
-    transform: translateY(-2px);
-    border-color: rgba(125,249,255,0.75);
-    box-shadow: 0 10px 36px rgba(0,229,255,0.45), inset 0 1px 1px rgba(255,255,255,0.6), inset 0 -6px 14px rgba(0,180,160,0.2);
-  }
-  .confirm-btn .check {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 18px; height: 18px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, var(--aqua-1), var(--aqua-2));
-    color: #00201f;
-    font-size: 0.7rem;
-    font-weight: 900;
-    box-shadow: 0 0 12px rgba(0,229,255,0.7);
-    flex-shrink: 0;
-  }
-
-  /* ===== ЛОГИКА ЯЗЫКА ===== */
-  [data-en] { display: none; }
-  body.lang-en [data-ru] { display: none; }
-  body.lang-en [data-en] { display: inline; }
-
-  /* ===== МОБИЛЬНАЯ АДАПТАЦИЯ ===== */
-  @media (max-width: 600px) {
-    body { justify-content: flex-start; padding-top: 24px; }
-    .pay-row { gap: 6px; }
-    .pay-btn { flex: 1 1 calc(50% - 6px); padding: 10px 8px; font-size: 0.78rem; white-space: normal; text-align: center; }
-    
-    .copy-pop {
-      position: fixed;
-      top: 50%; left: 50%;
-      transform: translate(-50%, -50%) scale(0.95);
-      width: 85vw;
-      max-width: 320px;
-      z-index: 100;
-    }
-    .pay-item.open .copy-pop { transform: translate(-50%, -50%) scale(1); }
-    
-    .pay-item.open::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      background: rgba(10, 10, 12, 0.7);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      z-index: 99;
-      animation: fadeIn 0.2s ease;
-    }
-    .pay-btn { position: relative; z-index: 100; }
-    .pay-item.open .copy-pop { z-index: 101; }
-    
-    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-  }
-</style>
-</head>
-<body class="lang-ru">
-
-  <div class="lang-switch" role="group" aria-label="Language">
-    <button type="button" data-lang="ru" class="active">RU</button>
-    <button type="button" data-lang="en">ENG</button>
-  </div>
-
-  <div class="hero">
-    <h1 class="title">StarAlt</h1>
-
-    <div class="description">
-      <span data-ru>
-        <strong>StarAlt</strong> — крупное облако того контента, что ты искал.
-        В облако уже залито более <strong>150 GB</strong> фото и видео,
-        плюс еженедельное пополнение материала.
-      </span>
-      <span data-en>
-        <strong>StarAlt</strong> — a large cloud of the content you were looking for.
-        The cloud already holds over <strong>150 GB</strong> of photos and videos,
-        with weekly content updates.
-      </span>
-
-      <img src="https://i.ibb.co/cKrQ2Y39/5242270978392402042.jpg" alt="5242270978392402042" border="0" loading="lazy">
-    </div>
-
-    <div class="badges">
-      <span class="badge"><span class="dot"></span><span data-ru>150+ GB контента</span><span data-en>150+ GB of content</span></span>
-      <span class="badge"><span class="dot"></span><span data-ru>Фото и видео</span><span data-en>Photos & videos</span></span>
-      <span class="badge"><span class="dot"></span><span data-ru>Пополнение еженедельно</span><span data-en>Weekly updates</span></span>
-    </div>
-
-    <a class="trial-btn" href="https://t.me/+OgBoT5TR_zczMGI5" target="_blank" rel="noopener noreferrer">
-      <span data-ru>Пробник</span>
-      <span data-en>Try it</span>
-      <span class="arrow">→</span>
-    </a>
-
-    <p class="payment-note">
-      <span data-ru>Для покупки выбери удобный вариант оплаты:</span>
-      <span data-en>To purchase, choose a convenient payment option:</span>
-    </p>
-
-    <!-- ===== РЯД КНОПОК ОПЛАТЫ ===== -->
-    <div class="pay-row">
-
-      <!-- 1. CryptoBot -->
-      <a class="pay-btn" href="https://t.me/send?start=IVD4h81OLswf" target="_blank" rel="noopener noreferrer">
-        <svg class="icon-globe" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <defs>
-            <linearGradient id="globeGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#00e5ff"/>
-              <stop offset="100%" stop-color="#00ffc8"/>
-            </linearGradient>
-          </defs>
-          <circle cx="12" cy="12" r="9" stroke="url(#globeGrad)" stroke-width="1.5"/>
-          <ellipse cx="12" cy="12" rx="4" ry="9" stroke="url(#globeGrad)" stroke-width="1.5"/>
-          <path d="M3 12h18" stroke="url(#globeGrad)" stroke-width="1.5" stroke-linecap="round"/>
-        </svg>
-        CryptoBot
-      </a>
-
-      <!-- 2. USDT (trc-20) -->
-      <div class="pay-item">
-        <button type="button" class="pay-btn" data-copy="TN1NvvKJmbCAvoH4mRnNzHDgK6rodKFGXr">
-          <svg class="icon-globe" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <defs>
-              <linearGradient id="globeGrad2" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#00e5ff"/>
-                <stop offset="100%" stop-color="#00ffc8"/>
-              </linearGradient>
-            </defs>
-            <circle cx="12" cy="12" r="9" stroke="url(#globeGrad2)" stroke-width="1.5"/>
-            <ellipse cx="12" cy="12" rx="4" ry="9" stroke="url(#globeGrad2)" stroke-width="1.5"/>
-            <path d="M3 12h18" stroke="url(#globeGrad2)" stroke-width="1.5" stroke-linecap="round"/>
-          </svg>
-          USDT (trc-20)
-        </button>
-        <div class="copy-pop">
-          <span class="copy-value">TN1NvvKJmbCAvoH4mRnNzHDgK6rodKFGXr</span>
-          <span class="copy-hint">20$</span>
-          <button type="button" class="copy-action" data-copy-target>
-            <span data-ru>Копировать</span>
-            <span data-en>Copy</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- 3. Bitcoin (НОВАЯ КНОПКА) -->
-      <div class="pay-item">
-        <button type="button" class="pay-btn" data-copy="bc1q3kl3fjlanjwlduqdpgmawdxzpvlsj3s9wxpz2e">
-          <svg class="icon-btc" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <defs>
-              <linearGradient id="btcGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#00e5ff"/>
-                <stop offset="100%" stop-color="#00ffc8"/>
-              </linearGradient>
-            </defs>
-            <path d="M15.5 13.5C15.5 15.5 13.5 16 11 16H7.5V8H10.5C13 8 15 8.5 15 10.5C15 11.5 14.5 12.5 13.5 13C14.5 13.5 15.5 14 15.5 13.5Z" stroke="url(#btcGrad)" stroke-width="1.5" stroke-linejoin="round"/>
-            <path d="M10.5 8V6M10.5 18V16M13.5 8V6M13.5 18V16" stroke="url(#btcGrad)" stroke-width="1.5" stroke-linecap="round"/>
-          </svg>
-          Bitcoin
-        </button>
-        <div class="copy-pop">
-          <span class="copy-value">bc1q3kl3fjlanjwlduqdpgmawdxzpvlsj3s9wxpz2e</span>
-          <span class="copy-hint">20$</span>
-          <button type="button" class="copy-action" data-copy-target>
-            <span data-ru>Копировать</span>
-            <span data-en>Copy</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- 4. ЮМани -->
-      <div class="pay-item">
-        <button type="button" class="pay-btn" data-copy="4100117291855538">
-          <svg class="flag-ru" viewBox="0 0 18 12" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <rect width="18" height="4" y="0" fill="#ffffff"/>
-            <rect width="18" height="4" y="4" fill="#0039a6"/>
-            <rect width="18" height="4" y="8" fill="#d52b1e"/>
-          </svg>
-          ЮМани
-        </button>
-        <div class="copy-pop">
-          <span class="copy-value">4100117291855538</span>
-          <span class="copy-hint">2000р</span>
-          <button type="button" class="copy-action" data-copy-target>
-            <span data-ru>Копировать</span>
-            <span data-en>Copy</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- 5. Перевод на карту -->
-      <div class="pay-item">
-        <button type="button" class="pay-btn" data-copy="5599 0050 9614 9997">
-          <svg class="flag-ru" viewBox="0 0 18 12" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <rect width="18" height="4" y="0" fill="#ffffff"/>
-            <rect width="18" height="4" y="4" fill="#0039a6"/>
-            <rect width="18" height="4" y="8" fill="#d52b1e"/>
-          </svg>
-          Перевод на карту
-        </button>
-        <div class="copy-pop">
-          <span class="copy-value">5599 0050 9614 9997</span>
-          <span class="copy-hint">2000р</span>
-          <button type="button" class="copy-action" data-copy-target>
-            <span data-ru>Копировать</span>
-            <span data-en>Copy</span>
-          </button>
-        </div>
-      </div>
-
-    </div>
-
-    <p class="pay-note">
-      <span data-ru>После оплаты сохраните чек или скриншот оплаты и нажмите кнопку «Подтвердить оплату».</span>
-      <span data-en>After payment, save the receipt or a screenshot and click “Confirm payment”.</span>
-    </p>
-
-    <!-- ===== КНОПКА «ПОДТВЕРДИТЬ ОПЛАТУ» ===== -->
-    <a class="confirm-btn" href="https://t.me/altprvtbot" target="_blank" rel="noopener noreferrer">
-      <span class="check">✓</span>
-      <span data-ru>Подтвердить Оплату</span>
-      <span data-en>Confirm Payment</span>
-    </a>
-  </div>
-
-<script>
-  (() => {
-    const body = document.body;
-    const langButtons = document.querySelectorAll('.lang-switch button');
-    const payItems = document.querySelectorAll('.pay-item');
-
-    function setLang(lang) {
-      body.classList.toggle('lang-en', lang === 'en');
-      body.classList.toggle('lang-ru', lang === 'ru');
-      document.documentElement.lang = lang;
-      langButtons.forEach(btn => btn.classList.toggle('active', btn.dataset.lang === lang));
-      try { localStorage.setItem('staralt-lang', lang); } catch (e) {}
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StarAlt — Telegram</title>
+  <style>
+    :root {
+      --bg-base: #121016;
+      --pink: #ff2e93;
+      --pink-hover: #e01b7b;
+      --stroke: #0b0a0e;
+      --card-bg: #1c1923;
     }
 
-    langButtons.forEach(btn => btn.addEventListener('click', () => setLang(btn.dataset.lang)));
-    
-    let savedLang = 'ru';
-    try { savedLang = localStorage.getItem('staralt-lang') || 'ru'; } catch (e) {}
-    setLang(savedLang);
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-    payItems.forEach(item => {
-      const mainBtn = item.querySelector('.pay-btn');
-      const copyAction = item.querySelector('.copy-action');
+    html, body {
+      height: 100%;
+    }
 
-      mainBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const isOpen = item.classList.contains('open');
-        payItems.forEach(o => o.classList.remove('open'));
-        if (!isOpen) item.classList.add('open');
-      });
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      background-color: var(--bg-base);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.065' stroke-width='3'%3E%3Ccircle cx='30' cy='30' r='22'/%3E%3Ccircle cx='90' cy='90' r='22'/%3E%3C/g%3E%3Cg fill='%23ffffff' fill-opacity='0.065' font-family='Arial, sans-serif' font-weight='800' font-size='13' text-anchor='middle'%3E%3Ctext x='30' y='35'%3E18+%3C/text%3E%3Ctext x='90' y='95'%3E18+%3C/text%3E%3C/g%3E%3C/svg%3E");
+      background-repeat: repeat;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+      color: #ffffff;
+    }
 
-      copyAction.addEventListener('click', async (e) => {
-        e.stopPropagation();
-        const value = mainBtn.dataset.copy;
-        const isEn = body.classList.contains('lang-en');
-        
-        try {
-          await navigator.clipboard.writeText(value);
-        } catch (err) {
-          const ta = document.createElement('textarea');
-          ta.value = value;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.select();
-          try { document.execCommand('copy'); } catch (e2) {}
-          document.body.removeChild(ta);
-        }
+    /* Вся центральная композиция: заголовок → кнопка → фото+карточки */
+    .center-stage {
+      width: 100%;
+      max-width: 1400px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: clamp(12px, 2.5vh, 28px) 16px;
+      position: relative;
+      z-index: 2;
+    }
 
-        const originalHTML = copyAction.innerHTML;
-        copyAction.innerHTML = isEn ? 'Copied ✓' : 'Скопировано ✓';
-        copyAction.classList.add('copied');
-        
-        setTimeout(() => {
-          copyAction.innerHTML = originalHTML;
-          copyAction.classList.remove('copied');
-          item.classList.remove('open');
-        }, 1500);
-      });
-    });
+    .brand-title {
+      font-family: "Arial Black", "Segoe UI Black", Impact, sans-serif;
+      font-weight: 900;
+      font-size: clamp(2.2rem, 7vw, 4.2rem);
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      -webkit-text-stroke: 2.5px var(--stroke);
+      paint-order: stroke fill;
+      text-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+      margin-bottom: clamp(10px, 1.8vh, 18px);
+      user-select: none;
+      line-height: 1.05;
+    }
 
-    document.addEventListener('click', (e) => {
-      if (!e.target.closest('.pay-item')) {
-        payItems.forEach(o => o.classList.remove('open'));
+    /* Кнопка Telegram */
+    .tg-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: auto;
+      padding: clamp(9px, 1.6vh, 12px) clamp(18px, 3vw, 26px);
+      font-family: "Arial Black", "Segoe UI", sans-serif;
+      font-weight: 800;
+      font-size: clamp(0.85rem, 2vw, 1.05rem);
+      letter-spacing: 0.03em;
+      color: #ffffff;
+      background: var(--pink);
+      border: 2.5px solid var(--stroke);
+      border-radius: 999px;
+      text-decoration: none;
+      white-space: nowrap;
+      box-shadow: 0 5px 0 var(--stroke), 0 10px 24px rgba(255, 46, 147, 0.32);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease;
+      margin-bottom: clamp(10px, 1.8vh, 18px);
+    }
+
+    .tg-button:hover {
+      background: var(--pink-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 7px 0 var(--stroke), 0 14px 28px rgba(255, 46, 147, 0.45);
+    }
+
+    .tg-button:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 var(--stroke);
+    }
+
+    .tg-button svg {
+      width: 18px;
+      height: 18px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    /* ============================================================
+       БЛОК ПОД КНОПКОЙ: фото слева — карточки по центру — фото справа
+       ============================================================ */
+    .bottom-stage {
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: clamp(8px, 1.5vw, 20px);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* Боковые фото */
+    .side-photo {
+      flex: 0 0 auto;
+      width: clamp(140px, 18vw, 300px);
+      height: clamp(180px, 40vh, 420px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      filter: drop-shadow(0 14px 30px rgba(0, 0, 0, 0.55));
+    }
+
+    .side-photo img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: bottom;
+      display: block;
+      border-radius: 16px;
+    }
+
+    /* Карточки по центру между фото */
+    .cards-row {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-end;
+      gap: clamp(8px, 1.2vw, 16px);
+    }
+
+    .mini-card {
+      flex: 0 1 170px;
+      aspect-ratio: 3 / 4;
+      max-width: 170px;
+      min-width: 0;
+      background: var(--card-bg);
+      border: 2.5px solid var(--pink);
+      outline: 2px solid var(--stroke);
+      border-radius: 14px;
+      padding: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    }
+
+    .mini-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      border-radius: 8px;
+    }
+
+    /* Планшеты */
+    @media (max-width: 1024px) {
+      .side-photo {
+        width: clamp(120px, 16vw, 220px);
+        height: clamp(160px, 36vh, 320px);
       }
-    });
-  })();
-</script>
+    }
+
+    /* Смартфоны */
+    @media (max-width: 768px) {
+      .bottom-stage {
+        gap: 6px;
+      }
+
+      .side-photo {
+        width: clamp(70px, 18vw, 120px);
+        height: clamp(110px, 30vh, 200px);
+      }
+
+      .mini-card {
+        flex-basis: 130px;
+        max-width: 130px;
+        border-radius: 12px;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .center-stage {
+        padding: 16px 12px;
+      }
+
+      .bottom-stage {
+        gap: 5px;
+      }
+
+      .side-photo {
+        width: clamp(56px, 17vw, 90px);
+        height: clamp(90px, 26vh, 160px);
+      }
+
+      .cards-row {
+        gap: 5px;
+      }
+
+      .mini-card {
+        flex-basis: 30%;
+        max-width: 100px;
+        padding: 4px;
+        border-width: 2px;
+        outline-width: 1.5px;
+        border-radius: 10px;
+      }
+
+      .mini-card img {
+        border-radius: 6px;
+      }
+
+      .tg-button {
+        padding: 9px 18px;
+        font-size: 0.9rem;
+      }
+    }
+
+    /* Очень узкие экраны */
+    @media (max-width: 360px) {
+      .side-photo {
+        width: clamp(46px, 15vw, 70px);
+        height: clamp(74px, 22vh, 120px);
+      }
+
+      .mini-card {
+        padding: 3px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Вся композиция по центру -->
+  <main class="center-stage">
+    <h1 class="brand-title">StarAlt</h1>
+    <a href="https://t.me/+v3Hgc4D6ZKw5OTA5" target="_blank" rel="noopener noreferrer" class="tg-button">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+      </svg>
+      <span>Telegram</span>
+    </a>
+
+    <!-- Фото слева, карточки по центру, фото справа -->
+    <section class="bottom-stage" aria-hidden="true">
+      <div class="side-photo side-photo--left">
+        <picture>
+          <source srcset="https://i.imgur.com/aU6uLjK.webp" type="image/webp" />
+          <source srcset="https://i.imgur.com/aU6uLjK.png" type="image/png" />
+          <img src="https://i.imgur.com/aU6uLjK.jpg" alt="" />
+        </picture>
+      </div>
+
+      <div class="cards-row">
+        <div class="mini-card">
+          <img src="https://i.imgur.com/qNO19me.jpg" alt="StarAlt 1" />
+        </div>
+        <div class="mini-card">
+          <img src="https://i.imgur.com/OMzcXMN.jpg" alt="StarAlt 2" />
+        </div>
+        <div class="mini-card">
+          <img src="https://i.imgur.com/qoZvwsX.jpg" alt="StarAlt 3" />
+        </div>
+      </div>
+
+      <div class="side-photo side-photo--right">
+        <picture>
+          <source srcset="https://i.imgur.com/Hud3v9O.webp" type="image/webp" />
+          <source srcset="https://i.imgur.com/Hud3v9O.png" type="image/png" />
+          <img src="https://i.imgur.com/Hud3v9O.jpg" alt="" />
+        </picture>
+      </div>
+    </section>
+  </main>
+
 </body>
 </html>
