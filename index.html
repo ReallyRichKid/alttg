@@ -1,298 +1,520 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>StarAlt — Telegram</title>
-  <style>
-    :root {
-      --bg-base: #121016;
-      --pink: #ff2e93;
-      --pink-hover: #e01b7b;
-      --stroke: #0b0a0e;
-      --card-bg: #1c1923;
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#221c29">
+<meta name="description" content="StarAlt — TG база сливов. Коллекция Telegram-каналов с ручным отбором.">
+<title>StarAlt — коллекция Telegram-каналов</title>
+
+<link rel="icon" type="image/png" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT9SL5JdLlkYbAz2OVKLYdaRoMmBDMw8dVVgnjchnmUVA&s=10">
+<link rel="apple-touch-icon" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT9SL5JdLlkYbAz2OVKLYdaRoMmBDMw8dVVgnjchnmUVA&s=10">
+
+<style>
+  :root{
+    --bg:        #221c29;
+    --bg-soft:   #2f2739;
+    --card:      #2c2434;
+    --card-border:#3a3044;
+    --ink:       #efe6f5;
+    --ink-soft:  #b7a8c4;
+    --accent:    #cbb0ea;
+    --accent-2:  #f0b9cf;
+    --mint:      #a9d8cc;
+    --shadow:    0 10px 30px rgba(0,0,0,.28);
+    --shadow-hover:0 16px 38px rgba(0,0,0,.42);
+    --radius:    22px;
+    --pill-bg:   #2c2434;
+    --pill-border:#3d3247;
+    --stat-text: #d6c4e6;
+    --btn-color: #d6c4e6;
+    --btn-hover-bg:#3b3047;
+    --btn-hover-color:#f0d9ff;
+    --glow1:     #3a2c44;
+    --glow2:     #2c2a4a;
+    --logo-text: #221c29;
+
+    --wrap-pad:  24px;
+    --card-min:  240px;
+    --pic-size:  78px;
+  }
+
+  *{box-sizing:border-box;margin:0;padding:0}
+
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+
+  body{
+    font-family:'Inter','Segoe UI',system-ui,-apple-system,sans-serif;
+    background:
+      radial-gradient(900px 500px at 12% -8%, var(--glow1) 0%, transparent 60%),
+      radial-gradient(800px 500px at 92% 4%, var(--glow2) 0%, transparent 62%),
+      var(--bg);
+    background-attachment:fixed;
+    color:var(--ink);
+    line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+    min-height:100vh;
+    min-height:100dvh;
+  }
+
+  .wrap{
+    max-width:1080px;margin:0 auto;
+    padding:0 var(--wrap-pad) calc(48px + env(safe-area-inset-bottom));
+  }
+
+  header{
+    padding:26px 0;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+  }
+  .logo{
+    display:flex;align-items:center;gap:10px;
+    font-weight:700;font-size:19px;letter-spacing:-.2px;
+    color:var(--ink);
+  }
+  .logo-mark{
+    width:34px;height:34px;border-radius:11px;
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    box-shadow:var(--shadow);
+    display:grid;place-items:center;
+    overflow:hidden;flex:0 0 34px;
+  }
+  .logo-mark img{width:100%;height:100%;object-fit:cover;display:block}
+  header nav{display:flex;gap:22px;font-size:14.5px;color:var(--ink-soft)}
+  header nav a{text-decoration:none;color:inherit;transition:.2s}
+  header nav a:hover{color:var(--accent)}
+
+  .top-controls{
+    position:fixed;
+    top:calc(18px + env(safe-area-inset-top));
+    right:calc(18px + env(safe-area-inset-right));
+    z-index:50;
+    display:flex;align-items:center;gap:8px;
+  }
+  .lang-switch{
+    display:flex;align-items:center;
+    background:var(--pill-bg);
+    border:1px solid var(--pill-border);
+    border-radius:999px;
+    padding:3px;
+    box-shadow:var(--shadow);
+  }
+  .lang-btn{
+    border:none;cursor:pointer;font-family:inherit;
+    background:transparent;color:var(--ink-soft);
+    font-size:12.5px;font-weight:600;
+    padding:5px 11px;border-radius:999px;
+    transition:.2s;
+  }
+  .lang-btn.active{
+    background:linear-gradient(135deg,var(--accent),var(--accent-2));
+    color:#fff;
+    box-shadow:0 4px 12px rgba(201,167,232,.4);
+  }
+
+  .hero{padding:34px 0 46px;text-align:center}
+  .pill{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--pill-bg);border:1px solid var(--pill-border);
+    padding:7px 16px;border-radius:999px;
+    font-size:13px;color:var(--ink-soft);
+    box-shadow:var(--shadow);
+    max-width:100%;
+  }
+  .pill .dot{
+    width:7px;height:7px;border-radius:50%;flex:0 0 7px;
+    background:var(--mint);
+    box-shadow:0 0 0 4px rgba(169,216,204,.25);
+  }
+  .hero h1{
+    margin:22px 0 14px;
+    font-size:clamp(30px,5.2vw,54px);
+    line-height:1.08;
+    letter-spacing:-1.4px;
+    font-weight:800;
+    overflow-wrap:anywhere;
+  }
+  .hero h1 em{
+    font-style:normal;
+    background:linear-gradient(120deg,#b78fe0 0%,#e9a7c4 55%,#a8d8cd 100%);
+    -webkit-background-clip:text;background-clip:text;
+    color:transparent;
+  }
+
+  .stats{
+    display:grid;grid-template-columns:repeat(2,1fr);
+    gap:16px;max-width:560px;margin:38px auto 0;
+    align-items:stretch;
+  }
+  .stat{
+    background:var(--card);border-radius:var(--radius);
+    padding:22px 18px;text-align:center;
+    box-shadow:var(--shadow);
+    border:1px solid var(--card-border);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .stat-text{
+    display:flex;flex-direction:column;gap:4px;
+    font-size:15px;font-weight:600;
+    color:var(--stat-text);line-height:1.4;
+  }
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(var(--card-min),1fr));
+    gap:16px;
+    margin-top:20px;
+  }
+  .card{
+    background:var(--card);
+    border-radius:var(--radius);
+    padding:20px;
+    border:1px solid var(--card-border);
+    box-shadow:var(--shadow);
+    transition:transform .22s ease, box-shadow .22s ease;
+    display:flex;flex-direction:column;gap:12px;
+    min-width:0;
+  }
+  .card:hover{
+    transform:translateY(-4px);
+    box-shadow:var(--shadow-hover);
+  }
+
+  .card.alt{
+    display:grid;
+    grid-template-columns:var(--pic-size) 1fr;
+    grid-template-areas:
+      "pic  body"
+      "btn  btn";
+    column-gap:14px;
+    row-gap:12px;
+    align-items:start;
+  }
+  .card.alt .card-pic{
+    grid-area:pic;
+    width:var(--pic-size);height:var(--pic-size);
+    margin:0;
+    border-radius:16px;
+    overflow:hidden;
+    background:var(--bg-soft);
+    border:1px solid var(--card-border);
+    display:block;line-height:0;
+    transition:transform .22s ease;
+  }
+  .card.alt .card-pic:hover{transform:scale(1.06)}
+  .card.alt .card-pic img{
+    width:100%;height:100%;object-fit:cover;display:block;
+  }
+
+  .card.alt .alt-body{
+    grid-area:body;
+    display:flex;flex-direction:column;gap:8px;
+    min-width:0;padding-top:2px;
+  }
+  .card.alt .alt-body h3{margin:0}
+  .card.alt .alt-body p{flex:0 0 auto;margin:0}
+  .card.alt .btn{grid-area:btn;width:100%;margin:0}
+
+  .card h3{
+    font-size:15.5px;font-weight:650;letter-spacing:-.2px;
+    line-height:1.3;
+    overflow-wrap:anywhere;
+  }
+  .card p{font-size:13.5px;color:var(--ink-soft);flex:1}
+
+  .card .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    text-decoration:none;font-size:13.5px;font-weight:600;
+    color:var(--btn-color);
+    background:var(--bg-soft);
+    padding:10px 14px;border-radius:14px;
+    transition:.2s;
+    text-align:center;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .card .btn:hover{background:var(--btn-hover-bg);color:var(--btn-hover-color)}
+  .card .btn:active{transform:scale(.98)}
+
+  /* ---------- КАРУСЕЛЬ ВНИЗУ ---------- */
+  .carousel{
+    margin-top:64px;
+    width:100vw;
+    margin-left:calc(50% - 50vw);
+    overflow:hidden;
+    position:relative;
+    padding:12px 0 8px;
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 8%,#000 92%,transparent 100%);
+    mask-image:linear-gradient(90deg,transparent 0,#000 8%,#000 92%,transparent 100%);
+  }
+  .carousel-track{
+    display:flex;
+    gap:14px;
+    width:max-content;
+    animation:scrollX 48s linear infinite;
+    will-change:transform;
+  }
+  .carousel:hover .carousel-track{animation-play-state:paused}
+  .carousel-item{
+    flex:0 0 auto;
+    width:210px;
+    height:140px;
+    border-radius:18px;
+    overflow:hidden;
+    border:1px solid var(--card-border);
+    background:var(--card);
+    box-shadow:var(--shadow);
+    transition:transform .25s ease, box-shadow .25s ease;
+  }
+  .carousel-item:hover{
+    transform:translateY(-4px) scale(1.03);
+    box-shadow:var(--shadow-hover);
+  }
+  .carousel-item img{
+    width:100%;height:100%;
+    object-fit:cover;display:block;
+  }
+
+  @keyframes scrollX{
+    from{transform:translateX(0)}
+    to{transform:translateX(-50%)}
+  }
+
+  /* ---------- АДАПТИВ ---------- */
+  @media (min-width:1600px){
+    :root{ --wrap-pad:32px; --card-min:280px; }
+    .wrap{max-width:1200px}
+    .grid{gap:20px}
+    .carousel-item{width:250px;height:165px}
+  }
+  @media (max-width:1100px){
+    :root{ --card-min:230px; }
+  }
+  @media (max-width:900px){
+    :root{ --wrap-pad:20px; --card-min:260px; }
+    header nav{gap:16px;font-size:13.5px}
+    .hero{padding:28px 0 38px}
+  }
+  @media (max-width:640px){
+    :root{ --wrap-pad:16px; --card-min:100%; --pic-size:72px; }
+    header nav{display:none}
+    header{padding:20px 0}
+    .hero{padding:22px 0 32px}
+    .stats{grid-template-columns:1fr;max-width:420px;margin-top:28px}
+    .stat{padding:18px 14px}
+    .stat-text{font-size:14px}
+    .top-controls{
+      top:calc(12px + env(safe-area-inset-top));
+      right:calc(12px + env(safe-area-inset-right));
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
+    .grid{gap:12px}
+    .carousel{margin-top:44px}
+    .carousel-item{width:150px;height:100px;border-radius:14px}
+    .carousel-track{gap:10px;animation-duration:34s}
+  }
+  @media (max-width:380px){
+    :root{ --wrap-pad:12px; --pic-size:64px; }
+    .hero h1{letter-spacing:-1px}
+    .card{padding:16px}
+    .pill{font-size:12px;padding:6px 12px}
+    .lang-btn{font-size:12px;padding:5px 9px}
+    .carousel-item{width:130px;height:88px}
+  }
+  @media (max-height:480px) and (orientation:landscape){
+    .hero{padding:16px 0 24px}
+    .hero h1{margin:12px 0 8px;font-size:clamp(24px,4.5vw,36px)}
+    .stats{margin-top:20px}
+  }
+  @media (-webkit-min-device-pixel-ratio:2),(min-resolution:192dpi){
+    .card, .stat, .pill, .lang-switch, .carousel-item{border-width:.75px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{
+      transition:none !important;
+      animation:none !important;
     }
-
-    html, body {
-      height: 100%;
-    }
-
-    body {
-      min-height: 100vh;
-      min-height: 100dvh;
-      background-color: var(--bg-base);
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='0.065' stroke-width='3'%3E%3Ccircle cx='30' cy='30' r='22'/%3E%3Ccircle cx='90' cy='90' r='22'/%3E%3C/g%3E%3Cg fill='%23ffffff' fill-opacity='0.065' font-family='Arial, sans-serif' font-weight='800' font-size='13' text-anchor='middle'%3E%3Ctext x='30' y='35'%3E18+%3C/text%3E%3Ctext x='90' y='95'%3E18+%3C/text%3E%3C/g%3E%3C/svg%3E");
-      background-repeat: repeat;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
-      overflow-x: hidden;
-      color: #ffffff;
-    }
-
-    /* Вся центральная композиция: заголовок → кнопка → фото+карточки */
-    .center-stage {
-      width: 100%;
-      max-width: 1400px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: clamp(12px, 2.5vh, 28px) 16px;
-      position: relative;
-      z-index: 2;
-    }
-
-    .brand-title {
-      font-family: "Arial Black", "Segoe UI Black", Impact, sans-serif;
-      font-weight: 900;
-      font-size: clamp(2.2rem, 7vw, 4.2rem);
-      letter-spacing: 0.04em;
-      color: #ffffff;
-      -webkit-text-stroke: 2.5px var(--stroke);
-      paint-order: stroke fill;
-      text-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
-      margin-bottom: clamp(10px, 1.8vh, 18px);
-      user-select: none;
-      line-height: 1.05;
-    }
-
-    /* Кнопка Telegram */
-    .tg-button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      width: auto;
-      padding: clamp(9px, 1.6vh, 12px) clamp(18px, 3vw, 26px);
-      font-family: "Arial Black", "Segoe UI", sans-serif;
-      font-weight: 800;
-      font-size: clamp(0.85rem, 2vw, 1.05rem);
-      letter-spacing: 0.03em;
-      color: #ffffff;
-      background: var(--pink);
-      border: 2.5px solid var(--stroke);
-      border-radius: 999px;
-      text-decoration: none;
-      white-space: nowrap;
-      box-shadow: 0 5px 0 var(--stroke), 0 10px 24px rgba(255, 46, 147, 0.32);
-      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease;
-      margin-bottom: clamp(10px, 1.8vh, 18px);
-    }
-
-    .tg-button:hover {
-      background: var(--pink-hover);
-      transform: translateY(-2px);
-      box-shadow: 0 7px 0 var(--stroke), 0 14px 28px rgba(255, 46, 147, 0.45);
-    }
-
-    .tg-button:active {
-      transform: translateY(3px);
-      box-shadow: 0 2px 0 var(--stroke);
-    }
-
-    .tg-button svg {
-      width: 18px;
-      height: 18px;
-      fill: currentColor;
-      flex-shrink: 0;
-    }
-
-    /* ============================================================
-       БЛОК ПОД КНОПКОЙ: фото слева — карточки по центру — фото справа
-       ============================================================ */
-    .bottom-stage {
-      width: 100%;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      gap: clamp(8px, 1.5vw, 20px);
-      pointer-events: none;
-      user-select: none;
-    }
-
-    /* Боковые фото */
-    .side-photo {
-      flex: 0 0 auto;
-      width: clamp(140px, 18vw, 300px);
-      height: clamp(180px, 40vh, 420px);
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      filter: drop-shadow(0 14px 30px rgba(0, 0, 0, 0.55));
-    }
-
-    .side-photo img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      object-position: bottom;
-      display: block;
-      border-radius: 16px;
-    }
-
-    /* Карточки по центру между фото */
-    .cards-row {
-      flex: 1 1 auto;
-      min-width: 0;
-      display: flex;
-      justify-content: center;
-      align-items: flex-end;
-      gap: clamp(8px, 1.2vw, 16px);
-    }
-
-    .mini-card {
-      flex: 0 1 170px;
-      aspect-ratio: 3 / 4;
-      max-width: 170px;
-      min-width: 0;
-      background: var(--card-bg);
-      border: 2.5px solid var(--pink);
-      outline: 2px solid var(--stroke);
-      border-radius: 14px;
-      padding: 6px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
-    }
-
-    .mini-card img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-      border-radius: 8px;
-    }
-
-    /* Планшеты */
-    @media (max-width: 1024px) {
-      .side-photo {
-        width: clamp(120px, 16vw, 220px);
-        height: clamp(160px, 36vh, 320px);
-      }
-    }
-
-    /* Смартфоны */
-    @media (max-width: 768px) {
-      .bottom-stage {
-        gap: 6px;
-      }
-
-      .side-photo {
-        width: clamp(70px, 18vw, 120px);
-        height: clamp(110px, 30vh, 200px);
-      }
-
-      .mini-card {
-        flex-basis: 130px;
-        max-width: 130px;
-        border-radius: 12px;
-      }
-    }
-
-    @media (max-width: 540px) {
-      .center-stage {
-        padding: 16px 12px;
-      }
-
-      .bottom-stage {
-        gap: 5px;
-      }
-
-      .side-photo {
-        width: clamp(56px, 17vw, 90px);
-        height: clamp(90px, 26vh, 160px);
-      }
-
-      .cards-row {
-        gap: 5px;
-      }
-
-      .mini-card {
-        flex-basis: 30%;
-        max-width: 100px;
-        padding: 4px;
-        border-width: 2px;
-        outline-width: 1.5px;
-        border-radius: 10px;
-      }
-
-      .mini-card img {
-        border-radius: 6px;
-      }
-
-      .tg-button {
-        padding: 9px 18px;
-        font-size: 0.9rem;
-      }
-    }
-
-    /* Очень узкие экраны */
-    @media (max-width: 360px) {
-      .side-photo {
-        width: clamp(46px, 15vw, 70px);
-        height: clamp(74px, 22vh, 120px);
-      }
-
-      .mini-card {
-        padding: 3px;
-      }
-    }
-  </style>
+    .card:hover{transform:none}
+    .card.alt .card-pic:hover{transform:none}
+    .carousel-track{animation:none}
+    .carousel{overflow-x:auto}
+  }
+</style>
 </head>
 <body>
 
-  <!-- Вся композиция по центру -->
-  <main class="center-stage">
-    <h1 class="brand-title">StarAlt</h1>
-    <a href="https://t.me/+v3Hgc4D6ZKw5OTA5" target="_blank" rel="noopener noreferrer" class="tg-button">
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
-      </svg>
-      <span>Telegram</span>
-    </a>
+<div class="top-controls">
+  <div class="lang-switch" role="group" aria-label="Язык">
+    <button class="lang-btn active" data-lang="ru">RU</button>
+    <button class="lang-btn" data-lang="en">EN</button>
+  </div>
+</div>
 
-    <!-- Фото слева, карточки по центру, фото справа -->
-    <section class="bottom-stage" aria-hidden="true">
-      <div class="side-photo side-photo--left">
-        <picture>
-          <source srcset="https://i.imgur.com/aU6uLjK.webp" type="image/webp" />
-          <source srcset="https://i.imgur.com/aU6uLjK.png" type="image/png" />
-          <img src="https://i.imgur.com/aU6uLjK.jpg" alt="" />
-        </picture>
+<div class="wrap">
+  <header>
+    <div class="logo">
+      <div class="logo-mark">
+        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT9SL5JdLlkYbAz2OVKLYdaRoMmBDMw8dVVgnjchnmUVA&s=10"
+             alt="StarAlt" width="34" height="34" decoding="async" referrerpolicy="no-referrer">
       </div>
+      StarAlt
+    </div>
+    <nav>
+      <a href="#trend" data-ru="В тренде" data-en="Trending">В тренде</a>
+      <a href="#fresh" data-ru="Свежие" data-en="Fresh">Свежие</a>
+      <a href="#all" data-ru="Все каналы" data-en="All channels">Все каналы</a>
+    </nav>
+  </header>
 
-      <div class="cards-row">
-        <div class="mini-card">
-          <img src="https://i.imgur.com/qNO19me.jpg" alt="StarAlt 1" />
-        </div>
-        <div class="mini-card">
-          <img src="https://i.imgur.com/OMzcXMN.jpg" alt="StarAlt 2" />
-        </div>
-        <div class="mini-card">
-          <img src="https://i.imgur.com/qoZvwsX.jpg" alt="StarAlt 3" />
-        </div>
-      </div>
+  <section class="hero">
+    <div class="pill"><span class="dot"></span> <span data-ru="StarAlt - ТОП 1 БАЗА СЛИВОВ" data-en="StarAlt - TOP 1 LEAK BASE">StarAlt - ТОП 1 БАЗА СЛИВОВ</span></div>
+    <h1><span data-ru="StarAlt" data-en="StarAlt">StarAlt</span><br><em data-ru="TG база сливов" data-en="TG leak base">TG база сливов</em></h1>
 
-      <div class="side-photo side-photo--right">
-        <picture>
-          <source srcset="https://i.imgur.com/Hud3v9O.webp" type="image/webp" />
-          <source srcset="https://i.imgur.com/Hud3v9O.png" type="image/png" />
-          <img src="https://i.imgur.com/Hud3v9O.jpg" alt="" />
-        </picture>
+    <div class="stats">
+      <div class="stat">
+        <span class="stat-text">
+          <span data-ru="HQ качество," data-en="HQ quality,">HQ качество,</span>
+          <span data-ru="эксклюзивный контент," data-en="exclusive content,">эксклюзивный контент,</span>
+          <span data-ru="резервный канал" data-en="backup channel">резервный канал</span>
+        </span>
       </div>
-    </section>
-  </main>
+      <div class="stat">
+        <span class="stat-text">
+          <span data-ru="еженедельное пополнение" data-en="weekly update">еженедельное пополнение</span>
+          <span data-ru="каждого канала" data-en="of every channel">каждого канала</span>
+          <span data-ru="на 100+ сливов" data-en="with 100+ leaks">на 100+ сливов</span>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <section id="trend">
+    <div class="grid">
+
+      <article class="card alt">
+        <a class="card-pic" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTt1fYQJzhirR_xrniF6WR109SVsPhMHmmo-cJbiMid80yBpTurgVVnVs0&s=10" target="_blank" rel="noopener">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTt1fYQJzhirR_xrniF6WR109SVsPhMHmmo-cJbiMid80yBpTurgVVnVs0&s=10"
+               alt="Бесплатный Канал" width="78" height="78" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+        </a>
+        <div class="alt-body">
+          <h3 data-ru="Бесплатный Канал" data-en="Free Channel">Бесплатный Канал</h3>
+          <p data-ru="Открытый канал с бесплатными сливами" data-en="Open channel with free leaks">Открытый канал с бесплатными сливами</p>
+        </div>
+        <a class="btn" href="https://t.me/+aCqqbd7JfeRmMjYx" target="_blank" rel="noopener" data-ru="Перейти в Telegram →" data-en="Open in Telegram →">Перейти в Telegram →</a>
+      </article>
+
+      <article class="card alt">
+        <a class="card-pic" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQAoX60-RIxJaOwynQ03EqQX1_ETfXMp-kdUHnUzNjBjOSK9kIGOw-y-Q-D&s=10" target="_blank" rel="noopener">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQAoX60-RIxJaOwynQ03EqQX1_ETfXMp-kdUHnUzNjBjOSK9kIGOw-y-Q-D&s=10"
+               alt="StarAlt Mini" width="78" height="78" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+        </a>
+        <div class="alt-body">
+          <h3>✦ 𝐒𝐭𝐚𝐫𝐀𝐥𝐭 𝐌𝐢𝐧𝐢 • 𝐓𝐆 𝐏𝐫𝐢𝐯𝐚𝐭𝐞 ✦</h3>
+          <p data-ru="16 - 18 LVL" data-en="16 - 18 LVL">16 - 18 LVL</p>
+        </div>
+        <a class="btn" href="https://t.me/mywebaltbot?start=item_685374" target="_blank" rel="noopener" data-ru="Перейти в Telegram →" data-en="Open in Telegram →">Перейти в Telegram →</a>
+      </article>
+
+      <article class="card alt">
+        <a class="card-pic" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcShgc67r9xuFt_TQd44eh32MWbTxJmThajLg8t8-S3gky73kuedOvYaVHk&s=10" target="_blank" rel="noopener">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcShgc67r9xuFt_TQd44eh32MWbTxJmThajLg8t8-S3gky73kuedOvYaVHk&s=10"
+               alt="StarAlt Vip" width="78" height="78" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+        </a>
+        <div class="alt-body">
+          <h3>✦ 𝐒𝐭𝐚𝐫𝐀𝐥𝐭 𝐕𝐢𝐩 • 𝐓𝐆 𝐏𝐫𝐢𝐯𝐚𝐭𝐞 ✦</h3>
+          <p data-ru="10 - 18 LVL" data-en="10 - 18 LVL">10 - 18 LVL</p>
+        </div>
+        <a class="btn" href="https://t.me/mywebaltbot?start=item_685377" target="_blank" rel="noopener" data-ru="Перейти в Telegram →" data-en="Open in Telegram →">Перейти в Telegram →</a>
+      </article>
+
+      <article class="card alt">
+        <a class="card-pic" href="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQbLamYUMQXD5Lg7jDWAYFPgWdMN0uxfEL5j9X7-vNyQNAp5XWfH2OYGXMK&s=10" target="_blank" rel="noopener">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQbLamYUMQXD5Lg7jDWAYFPgWdMN0uxfEL5j9X7-vNyQNAp5XWfH2OYGXMK&s=10"
+               alt="StarAlt Ultra" width="78" height="78" loading="lazy" decoding="async" referrerpolicy="no-referrer">
+        </a>
+        <div class="alt-body">
+          <h3>✦ 𝐒𝐭𝐚𝐫𝐀𝐥𝐭 𝐔𝐥𝐭𝐫𝐚 • 𝐓𝐆 𝐏𝐫𝐢𝐯𝐚𝐭𝐞 ✦</h3>
+          <p data-ru="6 - 18 LVL" data-en="6 - 18 LVL">6 - 18 LVL</p>
+        </div>
+        <a class="btn" href="https://t.me/mywebaltbot?start=item_685379" target="_blank" rel="noopener" data-ru="Перейти в Telegram →" data-en="Open in Telegram →">Перейти в Telegram →</a>
+      </article>
+
+    </div>
+  </section>
+</div>
+
+<!-- КАРУСЕЛЬ ВНИЗУ -->
+<section class="carousel" aria-label="Галерея">
+  <div class="carousel-track" id="carouselTrack"></div>
+</section>
+
+<script>
+  /* ---------- ЯЗЫК ---------- */
+  const langBtns = document.querySelectorAll('.lang-btn');
+  langBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      langBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const lang = btn.dataset.lang;
+      document.documentElement.lang = lang;
+      document.querySelectorAll('[data-ru][data-en]').forEach(el => {
+        el.textContent = el.dataset[lang];
+      });
+    });
+  });
+
+  /* ---------- КАРУСЕЛЬ ---------- */
+  const CAROUSEL_IMAGES = [
+    "https://i.ibb.co/8LL8dxjf/image.png",
+    "https://i.ibb.co/LW4mSpj/image.png",
+    "https://i.ibb.co/v6V8JVcp/image.png",
+    "https://i.ibb.co/WvJY5wv1/image.png",
+    "https://i.ibb.co/kdBfGD7/image.png",
+    "https://i.ibb.co/HfV12sMQ/image.png",
+    "https://i.ibb.co/QjcMRKzr/image.png",
+    "https://i.ibb.co/zHNHZt91/image.png",
+    "https://i.ibb.co/WW6w9v0N/image.png",
+    "https://i.ibb.co/Txw48hDw/image.png",
+    "https://i.ibb.co/qLMGWTrk/image.png",
+    "https://i.ibb.co/DDjqC0DX/image.png",
+    "https://i.ibb.co/jmjwVJm/image.png",
+    "https://i.ibb.co/fGyLxnGX/image.png",
+    "https://i.ibb.co/G47GBk9p/image.png"
+  ];
+
+  /* перемешивание Фишера–Йетса */
+  function shuffle(arr){
+    const a = arr.slice();
+    for(let i = a.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  const track = document.getElementById('carouselTrack');
+  const shuffled = shuffle(CAROUSEL_IMAGES);
+
+  /* дублируем набор для бесшовной бесконечной прокрутки */
+  const doubled = [...shuffled, ...shuffled];
+
+  const frag = document.createDocumentFragment();
+  doubled.forEach((src, i) => {
+    const item = document.createElement('div');
+    item.className = 'carousel-item';
+
+    const img = document.createElement('img');
+    img.src = src;
+    img.alt = 'StarAlt';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.referrerPolicy = 'no-referrer';
+    img.width = 210;
+    img.height = 140;
+
+    item.appendChild(img);
+    frag.appendChild(item);
+  });
+  track.appendChild(frag);
+</script>
 
 </body>
 </html>
